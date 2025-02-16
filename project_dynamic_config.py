@@ -1,92 +1,75 @@
-## Store the config related to a specific project
-
 import ast
 import os
-import sys
-
-from hardcoded_config import (
-    APP_DIR,
-    CONFIG_FILE,
-    CONFIG_FILE_SEPARATOR,
-    CREDENTIALS_FILE,
-)
-
-base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-submodules_path = os.path.join(base_dir, "submodules")
-sys.path.extend([base_dir, submodules_path])
 
 
-########## Path ##########
-main_path = ""
-credentials_file = ""
+class ProjectConfig:
+    def __init__(
+        self, config_path: str, separator: str, var_names: list, defaults: dict
+    ):
+        """
+        Initialize the configuration loader.
 
-########## Config vars ##########
-project = ""
-config_1 = ""
-config_2 = ""
+        :param config_path: Path to the configuration file
+        :param separator: Separator used in the config file (e.g., '=')
+        :param var_names: List of possible variable names
+        :param defaults: Default values for missing configuration keys
+        """
+        self.config_path = config_path
+        self.separator = separator
+        self.var_names = var_names
+        self.defaults = defaults
+        self.config_data = {}
 
-### Default values for required fields ###
-DEFAULTS = {
-    "config_1": "config_1_default_value",
-    "config_2": "config_2_default_value",
-}
+        self._load_config()
 
+    def _load_config(self):
+        """Reads the configuration file and stores values in self.config_data."""
+        if os.path.exists(self.config_path):
+            with open(self.config_path, "r") as file:
+                for line in file:
+                    if self.separator in line:  # Skip malformed lines
+                        key, value = line.strip().split(self.separator, 1)
+                        trimmed_key = key.strip()
+                        if trimmed_key in self.var_names:
+                            self.config_data[trimmed_key] = ast.literal_eval(value)
 
-#
-#
-#
-### Insights on possible data
+        # Apply default values for missing keys
+        for var in self.var_names:
+            if var not in self.config_data:
+                self.config_data[var] = self.defaults.get(var, None)
 
-# config_1 = what you want
+    def get(self, key: str):
+        """Retrieve a configuration value."""
+        return self.config_data.get(key)
 
-# config_2 = what you need
+    def set(self, key: str, value):
+        """Set a configuration value."""
+        if key in self.var_names:
+            self.config_data[key] = value
 
-
-#
-#
-#
-### exemple of config file
-
-# config_1 = "stuff"
-# config_2 = "stuff"
-
-
-def set_paths(project_name: str):
-    global main_path
-    global credentials_file
-    global history_xlsx_file
-    global manual_input_xlsx_file
-    global project
-
-    project = project_name
-    main_path = os.path.join(APP_DIR, project_name)
-    credentials_file = os.path.join(main_path, CREDENTIALS_FILE)
-
-
-def get_config_from_file(
-    config_path: str, separator: str = CONFIG_FILE_SEPARATOR
-) -> dict:
-    """Reads the configuration file and returns the parsed data."""
-    config_data = {}
-
-    if os.path.exists(config_path):
-        with open(config_path, "r") as file:
-            for line in file:
-                if separator in line:  # Skip malformed lines
-                    key, value = line.strip().split(separator, 1)
-                    trimmed_key = key.strip()
-                    config_data[trimmed_key] = ast.literal_eval(value)
-
-    return config_data
+    def save(self):
+        """Save the current configuration back to the file."""
+        with open(self.config_path, "w") as file:
+            for key, value in self.config_data.items():
+                file.write(f"{key} {self.separator} {repr(value)}\n")
 
 
-def read_config_file(project_name: str):
-    global config_1
-    global config_2
+# Example usage
+if __name__ == "__main__":
+    APP_DIR = "/path/to/app"  # Replace with actual path
+    CONFIG_FILE = "config.txt"
+    CONFIG_FILE_SEPARATOR = "="
+    DEFAULTS = {
+        "config_1": "config_1_default_value",
+        "config_2": "config_2_default_value",
+    }
 
-    config_data = get_config_from_file(os.path.join(APP_DIR, project_name, CONFIG_FILE))
+    project_name = "my_project"
+    config_path = os.path.join(APP_DIR, project_name, CONFIG_FILE)
+    config_vars = ["config_1", "config_2"]
 
-    # Populate the global variables with defaults if missing
-    config_1 = config_data.get("config_1", DEFAULTS["config_1"])
+    config = ProjectConfig(config_path, CONFIG_FILE_SEPARATOR, config_vars, DEFAULTS)
 
-    config_2 = config_data.get("config_2", DEFAULTS["config_2"])
+    # Access config values
+    test_value = config.get("config_1")
+    print("config_1:", test_value)
