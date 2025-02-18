@@ -1,10 +1,16 @@
 import ast
 import os
 
+CONFIG_FILE_SEPARATOR = " = "
+
 
 class ProjectConfig:
     def __init__(
-        self, config_path: str, separator: str, var_names: list, defaults: dict
+        self,
+        config_path: str,
+        var_names: list,
+        defaults: dict,
+        separator: str = CONFIG_FILE_SEPARATOR,
     ):
         """
         Initialize the configuration loader.
