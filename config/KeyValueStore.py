@@ -25,3 +25,19 @@ class KeyValueStore:
             self.vars[key] = value
         else:
             raise ValueError(f"Invalid key: {key} (attempt to set in a KeyValueStore)")
+
+    def append(self, key: str, value):
+        """
+        Append a value to a list stored at the given key.
+        If the key does not correspond to a list, raises an exception.
+        """
+        if key in self.var_names:
+            current_value = self.vars.get(key)
+            if isinstance(current_value, list):
+                current_value.append(value)
+            else:
+                raise ValueError(f"Cannot append to a non-list value for key: {key}")
+        else:
+            raise ValueError(
+                f"Invalid key: {key} (attempt to append in a KeyValueStore)"
+            )
