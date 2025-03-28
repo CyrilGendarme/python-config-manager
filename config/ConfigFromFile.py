@@ -61,9 +61,7 @@ if __name__ == "__main__":
     config_path = os.path.join(APP_DIR, project_name, CONFIG_FILE)
     config_vars = ["config_1", "config_2"]
 
-    config = ProjectCConfigFromFileonfig(
-        config_path, config_vars, DEFAULTS, CONFIG_FILE_SEPARATOR
-    )
+    config = ConfigFromFile(config_path, config_vars, DEFAULTS, CONFIG_FILE_SEPARATOR)
 
     # Access config values
     print(f"config_path: {config.config_path}")
