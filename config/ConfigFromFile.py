@@ -3,7 +3,7 @@ import os
 from .KeyValueStore import KeyValueStore
 
 
-class ProjectConfig(KeyValueStore):
+class ConfigFromFile(KeyValueStore):
     """
     Key-Value store that loads and saves data from a config file.
     """
@@ -61,7 +61,9 @@ if __name__ == "__main__":
     config_path = os.path.join(APP_DIR, project_name, CONFIG_FILE)
     config_vars = ["config_1", "config_2"]
 
-    config = ProjectConfig(config_path, config_vars, DEFAULTS, CONFIG_FILE_SEPARATOR)
+    config = ProjectCConfigFromFileonfig(
+        config_path, config_vars, DEFAULTS, CONFIG_FILE_SEPARATOR
+    )
 
     # Access config values
     print(f"config_path: {config.config_path}")

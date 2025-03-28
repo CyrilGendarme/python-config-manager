@@ -1,3 +1,3 @@
-from .ProjectConfig import *
+from .ConfigFromFile import *
 from .RandomConfig import *
 from .ResettableVars import *
