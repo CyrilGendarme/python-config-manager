@@ -1,63 +1,50 @@
 import ast
 import os
+from .KeyValueStore import KeyValueStore
 
-CONFIG_FILE_SEPARATOR = " = "
 
+class ProjectConfig(KeyValueStore):
+    """
+    Key-Value store that loads and saves data from a config file.
+    """
 
-class ProjectConfig:
     def __init__(
-        self,
-        config_path: str,
-        var_names: list,
-        defaults: dict,
-        separator: str = CONFIG_FILE_SEPARATOR,
+        self, config_path: str, var_names: list, defaults: dict, separator: str = " = "
     ):
         """
-        Initialize the configuration loader.
-
-        :param config_path: Path to the configuration file
-        :param separator: Separator used in the config file (e.g., '=')
-        :param var_names: List of possible variable names
-        :param defaults: Default values for missing configuration keys
+        :param config_path: Path to the configuration file.
+        :param var_names: List of valid configuration keys.
+        :param defaults: Dictionary of default values.
+        :param separator: Separator used in the config file.
         """
         self.config_path = config_path
         self.separator = separator
-        self.var_names = var_names
-        self.defaults = defaults
-        self.config_data = {}
-
+        super().__init__(var_names, defaults)  # Initialize parent class
         self._load_config()
 
     def _load_config(self):
-        """Reads the configuration file and stores values in self.config_data."""
+        """Loads configuration values from the file."""
         if os.path.exists(self.config_path):
             with open(self.config_path, "r") as file:
                 for line in file:
-                    if self.separator in line:  # Skip malformed lines
+                    if self.separator in line:
                         key, value = line.strip().split(self.separator, 1)
                         trimmed_key = key.strip()
                         if trimmed_key in self.var_names:
-                            self.config_data[trimmed_key] = ast.literal_eval(value)
-
-        # Apply default values for missing keys
-        for var in self.var_names:
-            if var not in self.config_data:
-                self.config_data[var] = self.defaults.get(var, None)
-
-    def get(self, key: str):
-        """Retrieve a configuration value."""
-        return self.config_data.get(key)
-
-    def set(self, key: str, value):
-        """Set a configuration value."""
-        if key in self.var_names:
-            self.config_data[key] = value
+                            try:
+                                self.vars[trimmed_key] = ast.literal_eval(value)
+                            except (SyntaxError, ValueError):
+                                print(
+                                    f"Warning: Could not parse value for {trimmed_key}, using default."
+                                )
 
     def save(self):
-        """Save the current configuration back to the file."""
-        with open(self.config_path, "w") as file:
-            for key, value in self.config_data.items():
+        """Saves the current configuration back to the file."""
+        temp_path = self.config_path + ".tmp"
+        with open(temp_path, "w") as file:
+            for key, value in self.vars.items():
                 file.write(f"{key} {self.separator} {repr(value)}\n")
+        os.replace(temp_path, self.config_path)  # Atomic save
 
 
 # Example usage
