@@ -71,7 +71,7 @@ if __name__ == "__main__":
     }
 
     # Initialize manager dynamically
-    config_manager = SpecialConfigManager(shared_config, configs)
+    config_manager = RandomConfig(shared_config, configs)
 
     try:
         print(config_manager.get_special_config("RedditTopicMainScreenshot"))
