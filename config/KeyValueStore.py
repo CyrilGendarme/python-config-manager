@@ -1,6 +1,3 @@
-# As generic as possible
-
-
 class KeyValueStore:
     """
     Generic key-value store for managing variables dynamically.
@@ -11,9 +8,12 @@ class KeyValueStore:
         :param var_names: List of valid variable names.
         :param defaults: Dictionary of default values.
         """
-        self.var_names = var_names
-        self.defaults = defaults
-        self.vars = {var: defaults.get(var, None) for var in var_names}
+        # Ensure that var_names is a list (if dict_keys is passed from a dictionary).
+        self.var_names = list(var_names)
+        self.defaults = defaults if isinstance(defaults, dict) else {}
+
+        # Initialize 'vars' with default values from the 'defaults' dictionary.
+        self.vars = {var: self.defaults.get(var, None) for var in self.var_names}
 
     def get(self, key: str):
         """Retrieve a variable's value."""
@@ -23,3 +23,5 @@ class KeyValueStore:
         """Set a variable's value."""
         if key in self.var_names:
             self.vars[key] = value
+        else:
+            raise ValueError(f"Invalid key: {key} (attempt to set in a KeyValueStore)")
