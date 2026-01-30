@@ -1,5 +1,6 @@
 import ast
 import os
+from typing import Optional
 from .KeyValueStore import KeyValueStore
 
 
@@ -11,7 +12,7 @@ class ConfigFromFile(KeyValueStore):
     def __init__(
         self,
         config_path: str,
-        var_names: list,
+        var_names: Optional[list],
         defaults: dict,
         separator: str = " = ",
         encoding: str = "utf-8",
@@ -43,6 +44,20 @@ class ConfigFromFile(KeyValueStore):
                                 print(
                                     f"Warning: Could not parse value for {trimmed_key}, using default."
                                 )
+
+    @staticmethod
+    def get_var_names_from_file(
+        config_path: str, encoding: str = "utf-8", separator: str = " = "
+    ) -> list:
+        """Returns a list of variable names found in the config file."""
+        var_names_in_file = []
+        if os.path.exists(config_path):
+            with open(config_path, "r", encoding=encoding) as file:
+                for line in file:
+                    if separator in line:
+                        key, _ = line.strip().split(separator, 1)
+                        var_names_in_file.append(key.strip())
+        return var_names_in_file
 
     def save(self):
         """Saves the current configuration back to the file."""
